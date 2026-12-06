@@ -12,6 +12,7 @@
 html, body {
   background: #05070a;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: "Hind Siliguri", system-ui, sans-serif;
   color: #e8f2e5;
 }
@@ -21,6 +22,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
   gap: 10px;
   padding: 14px;
   background:
@@ -271,7 +273,7 @@ body {
   padding: 10px 16px 16px;
   background: rgba(5, 8, 6, 0.95);
 }
-@media (pointer: coarse) { #touchControls { display: flex; } }
+@media (pointer: coarse) { body.playing #touchControls { display: flex; } }
 
 .tc-group { display: flex; gap: 12px; }
 
@@ -294,6 +296,12 @@ body {
 }
 .tc-hit { border-color: rgba(255, 179, 0, 0.4); }
 .tc-hit:active, .tc-hit.held { background: rgba(255, 179, 0, 0.25); border-color: var(--led); }
+
+#tcP2 .tc-btn { border-color: rgba(34, 211, 238, 0.3); }
+#tcP2 .tc-btn:active, #tcP2 .tc-btn.held {
+  background: rgba(34, 211, 238, 0.2);
+  border-color: var(--p2);
+}
 
 /* ---------- Footer ---------- */
 footer {

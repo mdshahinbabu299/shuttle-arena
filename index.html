@@ -61,7 +61,7 @@
         </div>
         <div class="menu-help">
           <p><b>P1:</b> A / D move · W jump · S hit &nbsp;|&nbsp; <b>P2:</b> ← → move · ↑ jump · ↓ hit</p>
-          <p>Jump + hit a high shuttle for a <b>SMASH</b>. First to <b>11</b> wins (deuce at 10–10).</p>
+          <p>Jump + hit a high shuttle for a <b>SMASH</b>. First to <b>11</b> wins · deuce at 10–10 · cap at 15.</p>
         </div>
       </div>
     </div>
@@ -81,13 +81,17 @@
 
     <!-- Touch controls -->
     <div id="touchControls">
-      <div class="tc-group">
+      <div class="tc-group" id="tcP1">
         <button class="tc-btn" data-key="left">◀</button>
         <button class="tc-btn" data-key="right">▶</button>
-      </div>
-      <div class="tc-group">
         <button class="tc-btn" data-key="jump">⤒</button>
         <button class="tc-btn tc-hit" data-key="hit">🏸</button>
+      </div>
+      <div class="tc-group p2" id="tcP2" hidden>
+        <button class="tc-btn" data-key="left2">◀</button>
+        <button class="tc-btn" data-key="right2">▶</button>
+        <button class="tc-btn" data-key="jump2">⤒</button>
+        <button class="tc-btn tc-hit" data-key="hit2">🏸</button>
       </div>
     </div>
   </div>

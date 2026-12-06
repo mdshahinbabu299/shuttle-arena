@@ -167,7 +167,10 @@ const KEYMAP = {
 
 window.addEventListener("keydown", (e) => {
   const k = KEYMAP[e.code];
-  if (k) { keys[k] = true; e.preventDefault(); }
+  if (k) {
+    keys[k] = true;
+    if (G.phase === "rally" || G.phase === "serve") e.preventDefault();
+  }
 });
 window.addEventListener("keyup", (e) => {
   const k = KEYMAP[e.code];
@@ -364,6 +367,8 @@ function startMatch(mode) {
   el.nameR.textContent = isTwoP ? "PLAYER 2" : "RIVAL";
   el.menu.classList.add("hidden");
   el.matchEnd.classList.add("hidden");
+  document.body.classList.add("playing");
+  document.getElementById("tcP2").hidden = mode !== "2p";
   setupServe();
   syncScoreboard();
   announce("FIRST TO 11 — LET'S PLAY!", "#a3e635");
@@ -509,6 +514,7 @@ function checkMatchEnd() {
 
 function finishMatch(winner) {
   G.phase = "end";
+  document.body.classList.remove("playing");
   const name = winner === -1 ? el.nameL.textContent : el.nameR.textContent;
   const youWon = G.mode !== "2p" && winner === -1;
   el.endTitle.textContent = youWon ? "VICTORY! 🏆" : (G.mode === "2p" ? name + " WINS!" : "DEFEAT");
@@ -529,7 +535,7 @@ function predictLanding(s) {
     vy += 0.145; vx *= 0.983; vy *= 0.994;
     x += vx; y += vy;
     if (y >= GROUND_Y - 4) return x;
-    if ((s.vx > 0 && x > NET_X && y > NET_TOP) || (s.vx < 0 && x < NET_X && y > NET_TOP)) {
+    if ((vx > 0 && x > NET_X && y > NET_TOP) || (vx < 0 && x < NET_X && y > NET_TOP)) {
       // heading into net low
       return x;
     }
@@ -545,7 +551,7 @@ function aiControl() {
 
   if (G.phase === "serve" && G.server === 1) {
     G.serveTimer++;
-    if (G.serveTimer > 70) doServe(ai);
+    if (G.serveTimer > 45) doServe(ai);
     ai.dir = -1;
     return;
   }
@@ -576,20 +582,31 @@ function aiControl() {
 }
 
 /* ---------------- Update loop ---------------- */
+let prevJump1 = false, prevJump2 = false, prevAiJump = false;
+
 function update() {
   if (G.phase === "menu" || G.phase === "end") { decayFx(); return; }
 
   const p1 = G.p1, p2 = G.p2, s = G.shuttle;
+  const playing = G.phase === "rally" || G.phase === "serve";
 
-  // P1 controls
-  p1.update(keys.left, keys.right, keys.jump, G.phase === "rally" || G.phase === "serve");
+  // AI decision — computed ONCE per frame
+  const aiCmd = G.mode === "2p" ? null : aiControl();
+
+  // P1 (jump triggers on key press, not hold)
+  const jump1 = keys.jump && !prevJump1;
+  prevJump1 = keys.jump;
+  p1.update(keys.left, keys.right, jump1, playing);
 
   // P2 / AI
   if (G.mode === "2p") {
-    p2.update(keys.left2, keys.right2, keys.jump2, true);
-  } else {
-    const c = aiControl();
-    if (c) p2.update(c.left, c.right, c.jump, true);
+    const jump2 = keys.jump2 && !prevJump2;
+    prevJump2 = keys.jump2;
+    p2.update(keys.left2, keys.right2, jump2, true);
+  } else if (aiCmd) {
+    const aiJump = aiCmd.jump && !prevAiJump;
+    prevAiJump = aiCmd.jump;
+    p2.update(aiCmd.left, aiCmd.right, aiJump, true);
   }
 
   // Serving
@@ -599,8 +616,7 @@ function update() {
     s.y = server.racketPoint().ry - 26;
     if (G.server === -1) {
       G.serveTimer++;
-      const hint = G.serveTimer > 90;
-      if (hint && keys.hit) { doServe(p1); }
+      if (G.serveTimer > 40 && keys.hit) { doServe(p1); }
     }
   }
 
@@ -615,8 +631,7 @@ function update() {
         if (keys.hit2 || keys.jump2) hitShuttle(p2, s);
         if (keys.hit || keys.jump) hitShuttle(p1, s);
       } else {
-        const c = aiControl();
-        if (c && c.hit) hitShuttle(p2, s);
+        if (aiCmd && aiCmd.hit) hitShuttle(p2, s);
         if (keys.hit || keys.jump) hitShuttle(p1, s);
       }
     }
@@ -965,7 +980,7 @@ function drawSmashFx() {
 function drawServeHint() {
   if (G.phase !== "serve" || G.server !== -1) return;
   G.serveTimer = G.serveTimer || 0;
-  if (G.serveTimer < 80) return;
+  if (G.serveTimer < 40) return;
   ctx.save();
   ctx.font = "700 15px 'Hind Siliguri', sans-serif";
   ctx.fillStyle = "rgba(190,242,100,0.85)";
@@ -975,11 +990,20 @@ function drawServeHint() {
 }
 
 /* ---------------- Main loop ---------------- */
-let lastT = 0;
+let lastT = 0, acc = 0;
 function loop(ts) {
-  const dt = Math.min((ts - lastT) / (1000 / 60), 2.5);
+  if (!lastT) lastT = ts;
+  const elapsed = Math.min(ts - lastT, 100);
   lastT = ts;
-  for (let i = 0; i < dt; i++) update();
+  acc += elapsed;
+  const STEP = 1000 / 60;
+  let steps = 0;
+  while (acc >= STEP && steps < 5) {
+    update();
+    acc -= STEP;
+    steps++;
+  }
+  if (steps === 5) acc = 0; // avoid spiral after long pause
   render();
   requestAnimationFrame(loop);
 }
@@ -995,6 +1019,7 @@ document.querySelectorAll(".mbtn[data-mode]").forEach((btn) => {
 document.getElementById("rematchBtn").addEventListener("click", () => startMatch(G.mode));
 document.getElementById("menuBtn").addEventListener("click", () => {
   G.phase = "menu";
+  document.body.classList.remove("playing");
   el.matchEnd.classList.add("hidden");
   el.menu.classList.remove("hidden");
 });
