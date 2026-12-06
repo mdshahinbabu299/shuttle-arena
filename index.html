@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Shuttle Arena — Stadium Night Live 🏸</title>
+  <meta name="description" content="Shuttle Arena — a neon night-stadium badminton game. Play vs AI or a friend, smash under the floodlights. Built for Rajshahi's finest. 🏸" />
+  <meta property="og:title" content="Shuttle Arena — Stadium Night Live 🏸" />
+  <meta property="og:description" content="Neon night-stadium badminton. 1P vs AI or 2P local match — smash under the floodlights!" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏸</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- Broadcast bar -->
+    <div id="broadcast">
+      <span class="live-dot"></span>
+      <span class="live-text">LIVE</span>
+      <span class="strip-title">SHUTTLE ARENA &nbsp;·&nbsp; STADIUM NIGHT &nbsp;·&nbsp; RAJSHAHI</span>
+      <button id="muteBtn" title="Sound on/off">🔊</button>
+    </div>
+
+    <!-- LED Scoreboard -->
+    <div id="scoreboard">
+      <div class="sb-side sb-left">
+        <span class="sb-name" id="nameL">SHAHIN</span>
+        <span class="sb-serve" id="serveL">●</span>
+      </div>
+      <div class="sb-score-wrap">
+        <span class="sb-score" id="scoreL">0</span>
+        <span class="sb-dash">–</span>
+        <span class="sb-score" id="scoreR">0</span>
+      </div>
+      <div class="sb-side sb-right">
+        <span class="sb-serve" id="serveR">●</span>
+        <span class="sb-name" id="nameR">RIVAL</span>
+      </div>
+    </div>
+
+    <!-- Game canvas -->
+    <canvas id="court" width="960" height="540"></canvas>
+
+    <!-- Announcement overlay -->
+    <div id="announce"></div>
+
+    <!-- Menu -->
+    <div id="menu" class="overlay">
+      <div class="menu-card">
+        <div class="menu-shuttle">🏸</div>
+        <h1 class="menu-title">SHUTTLE <span>ARENA</span></h1>
+        <p class="menu-sub">STADIUM NIGHT LIVE</p>
+        <div class="menu-buttons">
+          <button class="mbtn primary" data-mode="1p-easy">Player vs AI <small>EASY</small></button>
+          <button class="mbtn primary" data-mode="1p-medium">Player vs AI <small>MEDIUM</small></button>
+          <button class="mbtn primary" data-mode="1p-hard">Player vs AI <small>HARD</small></button>
+          <button class="mbtn" data-mode="2p">2 Players <small>SAME KEYBOARD</small></button>
+        </div>
+        <div class="menu-help">
+          <p><b>P1:</b> A / D move · W jump · S hit &nbsp;|&nbsp; <b>P2:</b> ← → move · ↑ jump · ↓ hit</p>
+          <p>Jump + hit a high shuttle for a <b>SMASH</b>. First to <b>11</b> wins (deuce at 10–10).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match end -->
+    <div id="matchEnd" class="overlay hidden">
+      <div class="menu-card">
+        <div class="menu-shuttle" id="endEmoji">🏆</div>
+        <h1 class="menu-title" id="endTitle">VICTORY</h1>
+        <p class="menu-sub" id="endScore">11 – 7</p>
+        <div class="menu-buttons">
+          <button class="mbtn primary" id="rematchBtn">REMATCH</button>
+          <button class="mbtn" id="menuBtn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch controls -->
+    <div id="touchControls">
+      <div class="tc-group">
+        <button class="tc-btn" data-key="left">◀</button>
+        <button class="tc-btn" data-key="right">▶</button>
+      </div>
+      <div class="tc-group">
+        <button class="tc-btn" data-key="jump">⤒</button>
+        <button class="tc-btn tc-hit" data-key="hit">🏸</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>🏸 Shuttle Arena · a fun project by <a href="https://github.com/mdshahinbabu299" target="_blank" rel="noopener">mdshahinbabu299</a> · Rajshahi, Bangladesh</p>
+  </footer>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
